@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+# Zayn Blore's ORCID: 0009-0009-8447-7247
+
+project:
+  name: "The Anning-Erdős theorem: an infinite set of points in the plane with integer distances lies on a line"
+  description: >-
+    A machine-checked proof that an infinite set of points in the Euclidean plane whose pairwise
+    distances are all integers is contained in a line (Anning and Erdős, 1945). Formal Conjectures
+    states it next to the Erdős-Ulam problem on dense rational-distance sets, which is open; its
+    audience is distance problems in discrete geometry. It is the statement
+    erdos_ulam_problem.variants.anning_erdos of Formal Conjectures (ErdosUlamProblem.lean), which
+    marks it research solved. The result is classical and no priority is claimed. The proof follows
+    Erdős's short argument: for three points A, B, C not on a line, the differences |PA| - |PB| and
+    |PA| - |PC| take finitely many values, and in place of the bound on how often two hyperbolas
+    meet, each pair of values is shown to allow only finitely many points P, as the roots of a
+    quadratic in |PA|.
+  authors:
+    - "Zayn Blore"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Zayn Blore"
+
+sources:
+  - title: "Integral distances"
+    authors:
+      - "Norman H. Anning"
+      - "Paul Erdős"
+    id: "https://doi.org/10.1090/S0002-9904-1945-08407-9"
+    type: "paper"
+    location: >-
+      Bull. Amer. Math. Soc. 51 (1945), 598-600. The theorem. Formal Conjectures cites it for the
+      statement. Not read for this entry.
+    relationship: "background"
+    author_endorsement: "n/a"
+  - title: "Integral distances"
+    authors:
+      - "Paul Erdős"
+    id: "https://doi.org/10.1090/S0002-9904-1945-08490-0"
+    type: "paper"
+    location: >-
+      Bull. Amer. Math. Soc. 51 (1945), 996. The short proof by hyperbolas that this entry follows,
+      with a quadratic in place of the intersection bound for hyperbolas. Known from Wikipedia's
+      account of it; the note itself was not read for this entry.
+    relationship: "adapts"
+    author_endorsement: "n/a"
+  - title: "Erdős–Anning theorem"
+    authors:
+      - "Wikipedia contributors"
+    id: "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Anning_theorem"
+    type: "web discussion"
+    location: "The section on Erdős's simpler proof, read on 7 Nov 2026."
+    relationship: "background"
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/2055e5adadae0b2e392365938faa82ef6f1464f0/FormalConjectures/Wikipedia/ErdosUlamProblem.lean"
+    relationship: "builds-on"
+    note: >-
+      Supplies the statement. Challenge.lean copies it under Formal Conjectures' name, with its
+      attributes removed and Mathlib imported in place of Formal Conjectures' library;
+      scripts/check-fc-match.py checks this against Formal Conjectures at that commit.
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+  msc2020:
+    - "52C10"
+    - "51K05"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude Opus 5.5"
+      framework: "Claude Code"
+  notes: >-
+    I drafted the Lean with Claude Code, following Erdős's argument.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    Checked locally (Windows): the build; scripts/check-fc-match.py and its self-test, which
+    regenerate Challenge.lean's code from Formal Conjectures at the pinned commit and require an
+    exact match, pin the source file by SHA-256, and confirm that 20 altered inputs fail. That is a
+    comparison of text: Formal Conjectures builds with Lean and Mathlib v4.33.1 and this repository
+    with v4.35.0-rc3, and the script does not read what that file imports; audit/Axioms.lean, which
+    enforces with #guard_msgs that the main result and key lemmas use only propext,
+    Classical.choice and Quot.sound; and audit/Control.lean, which checks that the audit detects
+    sorryAx, that the hypotheses can hold together, and that the 3-4-5 right triangle has integer
+    distances and is not on a line. lake comparator needs Linux, so it runs in CI and in Palomar's
+    own pipeline.
+
+status:
+  scope: >-
+    A full proof of one Formal Conjectures statement, erdos_ulam_problem.variants.anning_erdos.
+    Apart from the placeholder in Challenge.lean, the only sorry is a deliberate control in
+    audit/Control.lean, which Solution does not import.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - description: >-
+        An infinite set of points in the plane with all pairwise distances integers lies on a line.
+      declaration: "ErdosUlamProblem.erdos_ulam_problem.variants.anning_erdos"
+      file: "AnningErdos/FormalTarget.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - description: >-
+        For three points A, B, C of the plane not on a line, only finitely many points P have given
+        values of |PA| - |PB| and |PA| - |PC|.
+      declaration: "AnningErdos.finite_of_dist_sub"
+      file: "AnningErdos/Basic.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+
+fidelity:
+  divergences: >-
+    None in the statement: Challenge.lean is Formal Conjectures' text with its attributes removed,
+    under Formal Conjectures' name. Challenge imports Mathlib rather than FormalConjecturesUtil and
+    builds with Lean v4.35.0-rc3 rather than Formal Conjectures' v4.33.1, so the check against
+    Formal Conjectures compares text, not elaborated terms.
+
+alignment:
+  namespaces:
+    - "ErdosUlamProblem"
+    - "AnningErdos"
+  statements:
+    - source: "Formal Conjectures, erdos_ulam_problem.variants.anning_erdos"
+      lean: "ErdosUlamProblem.erdos_ulam_problem.variants.anning_erdos"
+      module: "AnningErdos.FormalTarget"
+      status: "proved"
+
+acknowledgements: >-
+  Thanks to the authors of Lean 4, Mathlib and Formal Conjectures.
